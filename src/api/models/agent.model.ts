@@ -8,18 +8,19 @@ export interface CreateAgentRequest {
   phone: string;
   pan_number: string;
   aadhar_number?: string | null;
-  rera_id?: string | null;
-  specialization?: string | null;
-  about_text: string;
-  commission_rate?: number | null;
+  about_text: string; // This is REQUIRED in backend
+  // Removed: rera_id, specialization, commission_rate
 }
 
 /** --- Response Models --- */
 export interface CreateAgentResponse {
   agent_id: string;
   message: string;
-  first_name?: string;
-  last_name?: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  status: string;
+  documents_uploaded?: number;
 }
 
 export interface Agent {
@@ -30,10 +31,8 @@ export interface Agent {
   phone: string;
   pan_number: string;
   aadhar_number?: string;
-  rera_id?: string;
-  specialization?: string;
   about_text: string;
-  commission_rate?: number;
   status: string;
   created_at: string;
+  // Removed: rera_id, specialization, commission_rate
 }

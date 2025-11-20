@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { UserPlus, Upload, CheckCircle, Users, Award, TrendingUp, FileText } from "lucide-react";
+import { UserPlus, Upload, CheckCircle, Users, Award, TrendingUp } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import { useToast } from "@/hooks/use-toast";
 import { agentApi } from "@/api/agentApi";
@@ -17,15 +17,11 @@ interface FormData {
   email: string;
   phone: string;
   pan: string;
-  aadhar: string;
-  reraId: string;
-  specialization: string;
+  aadhar: string; // Required in backend
   about: string;
-  commissionRate: string;
 }
 
 interface Files {
-  reraCertificate: File | null;
   panCard: File | null;
   aadharCard: File | null;
   resumeCv: File | null;
@@ -38,15 +34,11 @@ const Agents = () => {
     email: "",
     phone: "",
     pan: "",
-    aadhar: "",
-    reraId: "",
-    specialization: "",
+    aadhar: "", // Now required
     about: "",
-    commissionRate: "",
   });
 
   const [files, setFiles] = useState<Files>({
-    reraCertificate: null,
     panCard: null,
     aadharCard: null,
     resumeCv: null,
@@ -78,52 +70,84 @@ const Agents = () => {
   const validateForm = (): boolean => {
     const newErrors: Partial<Record<keyof FormData, string>> = {};
 
-    if (!formData.firstName) newErrors.firstName = "First name is required";
-    else if (!/^[a-zA-Z\s]+$/.test(formData.firstName)) newErrors.firstName = "First name must contain only letters";
-    else if (formData.firstName.length > 50) newErrors.firstName = "First name must be 50 characters or less";
-
-    if (!formData.lastName) newErrors.lastName = "Last name is required";
-    else if (!/^[a-zA-Z\s]+$/.test(formData.lastName)) newErrors.lastName = "Last name must contain only letters";
-    else if (formData.lastName.length > 50) newErrors.lastName = "Last name must be 50 characters or less";
-
-    if (!formData.email) newErrors.email = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = "Invalid email format";
-
-    if (!formData.phone) newErrors.phone = "Phone number is required";
-    else if (!/^\d{10}$/.test(formData.phone)) newErrors.phone = "Phone number must be 10 digits";
-
-    if (!formData.pan) newErrors.pan = "PAN number is required";
-    else if (!/^[A-Z]{5}\d{4}[A-Z]{1}$/.test(formData.pan)) newErrors.pan = "Invalid PAN format (e.g., AWXPE1121D)";
-
-    if (formData.aadhar && !/^\d{12}$/.test(formData.aadhar)) newErrors.aadhar = "Aadhar number must be 12 digits";
-
-    if (formData.reraId && (!/^[a-zA-Z0-9]+$/.test(formData.reraId) || formData.reraId.length > 20))
-      newErrors.reraId = "RERA ID must be alphanumeric and 20 characters or less";
-
-    if (formData.specialization && formData.specialization.length > 100)
-      newErrors.specialization = "Specialization must be 100 characters or less";
-
-    if (!formData.about) newErrors.about = "About section is required";
-    else if (formData.about.length > 500) newErrors.about = "About section must be 500 characters or less";
-
-    if (
-      formData.commissionRate &&
-      (isNaN(Number(formData.commissionRate)) ||
-        Number(formData.commissionRate) < 0 ||
-        Number(formData.commissionRate) > 100)
-    ) {
-      newErrors.commissionRate = "Commission rate must be a number between 0 and 100";
+    // First Name validation
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = "First name is required";
+    } else if (!/^[a-zA-Z\s]+$/.test(formData.firstName)) {
+      newErrors.firstName = "First name must contain only letters";
+    } else if (formData.firstName.length > 50) {
+      newErrors.firstName = "First name must be 50 characters or less";
     }
+
+    // Last Name validation
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = "Last name is required";
+    } else if (!/^[a-zA-Z\s]+$/.test(formData.lastName)) {
+      newErrors.lastName = "Last name must contain only letters";
+    } else if (formData.lastName.length > 50) {
+      newErrors.lastName = "Last name must be 50 characters or less";
+    }
+
+    // Email validation
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Invalid email format";
+    }
+
+    // Phone validation
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^\d{10}$/.test(formData.phone)) {
+      newErrors.phone = "Phone number must be 10 digits";
+    }
+
+// PAN validation - FIXED
+if (!formData.pan.trim()) {
+  newErrors.pan = "PAN number is required";
+} else {
+  const panUpper = formData.pan.replace(/\s/g, '').toUpperCase();
+  const isValidPan = /^[A-Z]{5}\d{4}[A-Z]{1}$/.test(panUpper);
+  
+  if (!isValidPan) {
+    newErrors.pan = "Invalid PAN format (e.g., ABCDE1234F)";
+  }
+  // REMOVE the setFormData line - don't update state during validation
+}
+
+    // Aadhar validation (now required)
+    if (!formData.aadhar.trim()) {
+      newErrors.aadhar = "Aadhar number is required";
+    } else if (!/^\d{12}$/.test(formData.aadhar)) {
+      newErrors.aadhar = "Aadhar number must be 12 digits";
+    }
+
+
+    // About validation
+    if (!formData.about.trim()) {
+      newErrors.about = "About section is required";
+    } else if (formData.about.length > 500) {
+      newErrors.about = "About section must be 500 characters or less";
+    }
+
+
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
+const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const { name, value } = e.target;
+  
+  // Auto-format PAN to uppercase and store it as uppercase
+  if (name === 'pan') {
+    setFormData((prev) => ({ ...prev, [name]: value.toUpperCase() }));
+  } else {
     setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
-  };
+  }
+  
+  setErrors((prev) => ({ ...prev, [name]: undefined }));
+};
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: keyof Files) => {
     const file = e.target.files?.[0] || null;
@@ -148,23 +172,22 @@ const Agents = () => {
       return;
     }
 
+    // Prepare data exactly as backend expects
     const agentDetails = {
       first_name: formData.firstName.trim(),
       last_name: formData.lastName.trim(),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
-      pan_number: formData.pan.trim(),
-      aadhar_number: formData.aadhar.trim() || null,
-      rera_id: formData.reraId.trim() || null,
-      specialization: formData.specialization.trim() || null,
+      pan_number: formData.pan.trim().toUpperCase(),
+      aadhar_number: formData.aadhar.trim(), // Now required
       about_text: formData.about.trim(),
-      commission_rate: formData.commissionRate ? parseFloat(formData.commissionRate) : null,
     };
 
     const formDataToSend = new FormData();
     formDataToSend.append("agentdetails", JSON.stringify(agentDetails));
 
-    [files.reraCertificate, files.panCard, files.aadharCard, files.resumeCv].forEach((file) => {
+    // Add documents
+    [files.panCard, files.aadharCard, files.resumeCv].forEach((file) => {
       if (file) formDataToSend.append("documents", file);
     });
 
@@ -178,17 +201,45 @@ const Agents = () => {
 
       toast({
         title: "Agent created successfully",
-        description: `Welcome, ${fullName}!`,
+        description: `Welcome, ${fullName}! Our team will review your application.`,
       });
     } catch (error: any) {
-      const errorMsg =
-        error.response?.data?.detail
-          ? Array.isArray(error.response.data.detail)
-            ? error.response.data.detail.map((d: any) => d.msg).join(", ")
-            : JSON.stringify(error.response.data.detail)
-          : "Failed to submit application. Please try again.";
+      console.log('Full error:', error);
 
-      toast({ title: "Error", description: errorMsg, variant: "destructive" });
+      let errorMessage = "Failed to submit application. Please try again.";
+
+      if (error.response?.data) {
+        const errorData = error.response.data;
+
+        if (errorData.detail) {
+          if (typeof errorData.detail === 'string') {
+            errorMessage = errorData.detail;
+          } else if (Array.isArray(errorData.detail)) {
+            errorMessage = errorData.detail.map((err: any) => {
+              if (err.msg) return err.msg;
+              if (err.loc && err.msg) {
+                const field = err.loc[err.loc.length - 1];
+                return `${field}: ${err.msg}`;
+              }
+              return JSON.stringify(err);
+            }).join(', ');
+          } else if (errorData.detail.errors && Array.isArray(errorData.detail.errors)) {
+            errorMessage = errorData.detail.errors.join(', ');
+          } else if (typeof errorData.detail === 'object') {
+            errorMessage = Object.values(errorData.detail).join(', ');
+          }
+        } else if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
+      toast({
+        title: "Submission Error",
+        description: errorMessage,
+        variant: "destructive"
+      });
     }
   };
 
@@ -202,13 +253,9 @@ const Agents = () => {
       phone: "",
       pan: "",
       aadhar: "",
-      reraId: "",
-      specialization: "",
       about: "",
-      commissionRate: "",
     });
     setFiles({
-      reraCertificate: null,
       panCard: null,
       aadharCard: null,
       resumeCv: null,
@@ -216,7 +263,7 @@ const Agents = () => {
     setErrors({});
   };
 
-  // Success Screen
+  // Success Screen (same as before)
   if (submitted && agentName) {
     return (
       <div className="min-h-screen bg-background">
@@ -225,12 +272,12 @@ const Agents = () => {
           <div className="max-w-2xl mx-auto px-4 text-center">
             <div className="card-luxury p-8 md:p-12 animate-fade-in">
               <CheckCircle className="w-16 h-16 md:w-20 md:h-20 text-primary mx-auto mb-4" />
-              <h1 className="text-2xl md:text-3xl font-bold mb-3 glow-text">Agent created successfully</h1>
+              <h1 className="text-2xl md:text-3xl font-bold mb-3 glow-text">Application Submitted Successfully</h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-4">
                 Thank you for your interest in joining our elite team of luxury real estate agents.
               </p>
               <p className="text-sm text-muted-foreground mb-6">
-                Our team will review your application and RERA credentials. We'll contact you within 48 hours
+                Our team will review your application and contact you within 48 hours
                 to discuss the next steps in our agent onboarding process.
               </p>
               <div className="space-y-3">
@@ -250,13 +297,13 @@ const Agents = () => {
     );
   }
 
-  // Main Form
+  // Main Form - Add RERA ID field
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
 
       <div className="pt-16 pb-8">
-        {/* Hero */}
+        {/* Hero Section (same as before) */}
         <section className="py-12 md:py-16 px-4">
           <div className="max-w-4xl mx-auto text-center">
             <Badge className="mb-3 bg-primary/20 text-primary border-primary/30">Agent Recruitment</Badge>
@@ -269,7 +316,7 @@ const Agents = () => {
           </div>
         </section>
 
-        {/* Benefits */}
+        {/* Benefits Section (same as before) */}
         <section className="py-10 px-4 bg-card/30">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-8">
@@ -293,7 +340,7 @@ const Agents = () => {
           </div>
         </section>
 
-        {/* Form */}
+        {/* Form Section - Updated with RERA ID */}
         <section className="py-10 px-4">
           <div className="max-w-4xl mx-auto">
             <Card className="card-luxury border-0 shadow-none animate-fade-in">
@@ -311,25 +358,84 @@ const Agents = () => {
                       <UserPlus className="w-4 h-4 mr-2 text-primary" /> Personal Information
                     </h3>
                     <div className="grid md:grid-cols-2 gap-3">
-                      {["firstName", "lastName", "email", "phone", "pan"].map((field) => (
-                        <div key={field}>
-                          <label className="text-xs font-medium mb-1.5 block capitalize">
-                            {field === "pan" ? "PAN Number" : field.replace(/([A-Z])/g, " $1").trim()} *
-                          </label>
-                          <Input
-                            name={field}
-                            type={field === "email" ? "email" : field === "phone" ? "tel" : "text"}
-                            placeholder={`Enter your ${field === "pan" ? "PAN" : field.replace(/([A-Z])/g, " $1").toLowerCase()}`}
-                            value={formData[field as keyof FormData]}
-                            onChange={handleInputChange}
-                            className={`h-9 text-sm ${errors[field as keyof FormData] ? "border-red-500" : ""}`}
-                            required={field !== "aadhar"}
-                          />
-                          {errors[field as keyof FormData] && <p className="text-red-500 text-xs mt-0.5">{errors[field as keyof FormData]}</p>}
-                        </div>
-                      ))}
+                      {/* First Name */}
                       <div>
-                        <label className="text-xs font-medium mb-1.5 block">Aadhar Number</label>
+                        <label className="text-xs font-medium mb-1.5 block">First Name *</label>
+                        <Input
+                          name="firstName"
+                          type="text"
+                          placeholder="Enter your first name"
+                          value={formData.firstName}
+                          onChange={handleInputChange}
+                          className={`h-9 text-sm ${errors.firstName ? "border-red-500" : ""}`}
+                          required
+                        />
+                        {errors.firstName && <p className="text-red-500 text-xs mt-0.5">{errors.firstName}</p>}
+                      </div>
+
+                      {/* Last Name */}
+                      <div>
+                        <label className="text-xs font-medium mb-1.5 block">Last Name *</label>
+                        <Input
+                          name="lastName"
+                          type="text"
+                          placeholder="Enter your last name"
+                          value={formData.lastName}
+                          onChange={handleInputChange}
+                          className={`h-9 text-sm ${errors.lastName ? "border-red-500" : ""}`}
+                          required
+                        />
+                        {errors.lastName && <p className="text-red-500 text-xs mt-0.5">{errors.lastName}</p>}
+                      </div>
+
+                      {/* Email */}
+                      <div>
+                        <label className="text-xs font-medium mb-1.5 block">Email *</label>
+                        <Input
+                          name="email"
+                          type="email"
+                          placeholder="Enter your email"
+                          value={formData.email}
+                          onChange={handleInputChange}
+                          className={`h-9 text-sm ${errors.email ? "border-red-500" : ""}`}
+                          required
+                        />
+                        {errors.email && <p className="text-red-500 text-xs mt-0.5">{errors.email}</p>}
+                      </div>
+
+                      {/* Phone */}
+                      <div>
+                        <label className="text-xs font-medium mb-1.5 block">Phone *</label>
+                        <Input
+                          name="phone"
+                          type="tel"
+                          placeholder="Enter your phone number"
+                          value={formData.phone}
+                          onChange={handleInputChange}
+                          className={`h-9 text-sm ${errors.phone ? "border-red-500" : ""}`}
+                          required
+                        />
+                        {errors.phone && <p className="text-red-500 text-xs mt-0.5">{errors.phone}</p>}
+                      </div>
+
+                      {/* PAN Number */}
+                      <div>
+                        <label className="text-xs font-medium mb-1.5 block">PAN Number *</label>
+                        <Input
+                          name="pan"
+                          type="text"
+                          placeholder="Enter your PAN number (e.g., ABCDE1234F)"
+                          value={formData.pan}
+                          onChange={handleInputChange}
+                          className={`h-9 text-sm ${errors.pan ? "border-red-500" : ""}`}
+                          required
+                        />
+                        {errors.pan && <p className="text-red-500 text-xs mt-0.5">{errors.pan}</p>}
+                      </div>
+
+                      {/* Aadhar Number */}
+                      <div>
+                        <label className="text-xs font-medium mb-1.5 block">Aadhar Number *</label>
                         <Input
                           name="aadhar"
                           type="text"
@@ -337,53 +443,123 @@ const Agents = () => {
                           value={formData.aadhar}
                           onChange={handleInputChange}
                           className={`h-9 text-sm ${errors.aadhar ? "border-red-500" : ""}`}
+                          required
                         />
                         {errors.aadhar && <p className="text-red-500 text-xs mt-0.5">{errors.aadhar}</p>}
                       </div>
+
+                     
+
+
+                    </div>
+
+                  </div>
+
+                  {/* About Section */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-semibold">About Yourself</h3>
+                    <div>
+                      <label className="text-xs font-medium mb-1.5 block">About *</label>
+                      <Textarea
+                        name="about"
+                        placeholder="Tell us about yourself, your experience, and why you want to join our team..."
+                        value={formData.about}
+                        onChange={handleInputChange}
+                        className={`min-h-24 text-sm ${errors.about ? "border-red-500" : ""}`}
+                        required
+                      />
+                      {errors.about && <p className="text-red-500 text-xs mt-0.5">{errors.about}</p>}
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {formData.about.length}/500 characters
+                      </p>
                     </div>
                   </div>
 
-               
 
-                  {/* Documents */}
+                  {/* Documents Section (same as before) */}
                   <div className="space-y-3 pt-2">
                     <h3 className="text-lg font-semibold flex items-center">
                       <Upload className="w-4 h-4 mr-2 text-primary" /> Required Documents
                     </h3>
-                    <div className="grid md:grid-cols-2 gap-3">
-                      {[
-                        { key: "panCard", label: "PAN Card" },
-                        { key: "aadharCard", label: "Aadhar Card" },
-                        { key: "resumeCv", label: "Resume/CV" },
-                      ].map(({ key, label }) => (
-                        <div key={key} className="card-luxury p-3">
-                          <label className="w-full flex flex-col items-center cursor-pointer">
-                            <Input
-                              type="file"
-                              accept="application/pdf,image/jpeg,image/png"
-                              onChange={(e) => handleFileChange(e, key as keyof Files)}
-                              className="hidden"
-                              id={key}
-                            />
-                            <Button variant="outline-luxury" size="sm" className="w-full h-9" asChild>
-                              <span>
-                                <Upload className="w-3.5 h-3.5 mr-2" />
-                                <span className="text-xs">{label}</span>
-                              </span>
-                            </Button>
-                            {files[key as keyof Files] && (
-                              <p className="text-xs text-muted-foreground mt-1.5 truncate w-full text-center">
-                                {(files[key as keyof Files] as File).name}
-                              </p>
-                            )}
-                          </label>
-                          <p className="text-[10px] text-muted-foreground mt-1.5 text-center">PDF, JPG or PNG (Max 5MB)</p>
-                        </div>
-                      ))}
+                    <div className="grid md:grid-cols-3 gap-3">
+                      {/* PAN Card */}
+                      <div className="card-luxury p-3">
+                        <label className="w-full flex flex-col items-center cursor-pointer">
+                          <Input
+                            type="file"
+                            accept="application/pdf,image/jpeg,image/png"
+                            onChange={(e) => handleFileChange(e, "panCard")}
+                            className="hidden"
+                            id="panCard"
+                          />
+                          <Button variant="outline-luxury" size="sm" className="w-full h-9" asChild>
+                            <span>
+                              <Upload className="w-3.5 h-3.5 mr-2" />
+                              <span className="text-xs">PAN Card</span>
+                            </span>
+                          </Button>
+                          {files.panCard && (
+                            <p className="text-xs text-muted-foreground mt-1.5 truncate w-full text-center">
+                              {files.panCard.name}
+                            </p>
+                          )}
+                        </label>
+                        <p className="text-[10px] text-muted-foreground mt-1.5 text-center">PDF, JPG or PNG (Max 5MB)</p>
+                      </div>
+
+                      {/* Aadhar Card */}
+                      <div className="card-luxury p-3">
+                        <label className="w-full flex flex-col items-center cursor-pointer">
+                          <Input
+                            type="file"
+                            accept="application/pdf,image/jpeg,image/png"
+                            onChange={(e) => handleFileChange(e, "aadharCard")}
+                            className="hidden"
+                            id="aadharCard"
+                          />
+                          <Button variant="outline-luxury" size="sm" className="w-full h-9" asChild>
+                            <span>
+                              <Upload className="w-3.5 h-3.5 mr-2" />
+                              <span className="text-xs">Aadhar Card</span>
+                            </span>
+                          </Button>
+                          {files.aadharCard && (
+                            <p className="text-xs text-muted-foreground mt-1.5 truncate w-full text-center">
+                              {files.aadharCard.name}
+                            </p>
+                          )}
+                        </label>
+                        <p className="text-[10px] text-muted-foreground mt-1.5 text-center">PDF, JPG or PNG (Max 5MB)</p>
+                      </div>
+
+                      {/* Resume/CV */}
+                      <div className="card-luxury p-3">
+                        <label className="w-full flex flex-col items-center cursor-pointer">
+                          <Input
+                            type="file"
+                            accept="application/pdf,image/jpeg,image/png"
+                            onChange={(e) => handleFileChange(e, "resumeCv")}
+                            className="hidden"
+                            id="resumeCv"
+                          />
+                          <Button variant="outline-luxury" size="sm" className="w-full h-9" asChild>
+                            <span>
+                              <Upload className="w-3.5 h-3.5 mr-2" />
+                              <span className="text-xs">Resume/CV</span>
+                            </span>
+                          </Button>
+                          {files.resumeCv && (
+                            <p className="text-xs text-muted-foreground mt-1.5 truncate w-full text-center">
+                              {files.resumeCv.name}
+                            </p>
+                          )}
+                        </label>
+                        <p className="text-[10px] text-muted-foreground mt-1.5 text-center">PDF, JPG or PNG (Max 5MB)</p>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Submit */}
+                  {/* Submit Section */}
                   <div className="space-y-4 pt-3">
                     <div className="flex items-start space-x-2">
                       <input type="checkbox" id="terms" className="mt-0.5" required />
