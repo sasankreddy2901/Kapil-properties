@@ -24,11 +24,16 @@ import {
   Lock,
   CheckCircle2,
   XCircle,
+  MapPin,
+  Calendar,
 } from "lucide-react";
+import { PortfolioItem } from "@/api/models/portfolio.model";
+import { NextInstallment } from "../pages/sipTracker";
 
 interface PaymentModalProps {
-  unit: any;
+  unit: PortfolioItem;
   customerInfo: any;
+  nextInstallment?: NextInstallment;
   onClose: () => void;
 }
 
@@ -41,9 +46,10 @@ declare global {
 const PaymentModal = ({
   unit,
   customerInfo,
+  nextInstallment,
   onClose,
 }: PaymentModalProps) => {
-  const [paymentAmount, setPaymentAmount] = useState<string>("10000");
+  const [paymentAmount, setPaymentAmount] = useState<string>("");
   const [selectedOption, setSelectedOption] = useState<string>("installment"); 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,38 +58,70 @@ const PaymentModal = ({
 
   // Constants
   const MAX_PAYMENT_AMOUNT = 1000000; // 10 lakhs
-  const DEFAULT_AMOUNT = 10000;
 
   // Check if it's an installment scheme
   const isInstallmentScheme = unit.scheme.scheme_type === "installment";
+  const isSinglePaymentScheme = unit.scheme.scheme_type === "single_payment";
 
-  // Calculate amounts
-  const installmentAmount = unit.scheme.monthly_installment_amount || 0;
-  const balanceAmount = unit.balance_amount || 0;
-  const advanceAmount = unit.scheme.booking_advance || 0;
+  // Calculate amounts based on scheme type
+  const getDefaultAmounts = () => {
+    if (isInstallmentScheme && nextInstallment) {
+      // For installment schemes, use next installment pending amount
+      return {
+        installmentAmount: nextInstallment.pending_amount || nextInstallment.amount,
+        balanceAmount: unit.balance_amount || 0,
+        advanceAmount: unit.scheme.booking_advance || 0,
+        totalInvestment: unit.total_investment || 0
+      };
+    } else if (isSinglePaymentScheme) {
+      // For single payment schemes, use remaining balance
+      const totalPaid = unit.user_paid || 0;
+      const remainingBalance = unit.total_investment - totalPaid;
+      return {
+        installmentAmount: remainingBalance,
+        balanceAmount: remainingBalance,
+        advanceAmount: unit.scheme.booking_advance || 0,
+        totalInvestment: unit.total_investment || 0
+      };
+    } else {
+      // Fallback
+      return {
+        installmentAmount: unit.scheme.monthly_installment_amount || 0,
+        balanceAmount: unit.balance_amount || 0,
+        advanceAmount: unit.scheme.booking_advance || 0,
+        totalInvestment: unit.total_investment || 0
+      };
+    }
+  };
+
+  const { installmentAmount, balanceAmount, advanceAmount, totalInvestment } = getDefaultAmounts();
 
   // Since you're using sandbox, set mode to "sandbox"
   const CASHFREE_MODE = "sandbox"; // Change to 'production' for live
 
   useEffect(() => {
-    // Initialize with default amount
-    setPaymentAmount(DEFAULT_AMOUNT.toString());
-    validateAmount(DEFAULT_AMOUNT.toString());
-  }, []);
-
-  useEffect(() => {
-    if (selectedOption === "installment" && isInstallmentScheme) {
+    // Initialize with appropriate default amount
+    if (isInstallmentScheme) {
       setPaymentAmount(installmentAmount.toString());
-      validateAmount(installmentAmount.toString());
+      setSelectedOption("installment");
+    } else {
+      // For single payment, start with the full balance
+      setPaymentAmount("");
+      setSelectedOption("custom");
     }
-  }, [selectedOption, installmentAmount, isInstallmentScheme]);
+    validateAmount(installmentAmount.toString());
+  }, [installmentAmount, isInstallmentScheme, balanceAmount]);
 
   // Validate amount whenever it changes
   useEffect(() => {
     if (paymentAmount) {
       validateAmount(paymentAmount);
+    } else {
+      // reset validation if empty
+      setValidationErrors([]);
+      setCustomAmountError(null);
     }
-  }, [paymentAmount]);
+  }, [paymentAmount, selectedOption]);
 
   const validateAmount = (amount: string): boolean => {
     const errors: string[] = [];
@@ -95,6 +133,7 @@ const PaymentModal = ({
     if (isNaN(amountNum)) {
       errors.push("Please enter a valid numeric amount");
       setValidationErrors(errors);
+      setCustomAmountError(errors[0]);
       return false;
     }
 
@@ -106,19 +145,16 @@ const PaymentModal = ({
       errors.push(`Amount cannot exceed ₹${MAX_PAYMENT_AMOUNT.toLocaleString('en-IN')} (10 lakhs)`);
     }
 
+    // Prevent overpay beyond balance (keep this to avoid accidental overpayment)
     if (amountNum > balanceAmount) {
       errors.push(`Amount cannot exceed your balance of ₹${balanceAmount.toLocaleString('en-IN')}`);
     }
 
+    // If user chose Installment option, require exact installment amount
     if (isInstallmentScheme && selectedOption === "installment" && amountNum !== installmentAmount) {
       errors.push(`Installment amount must be exactly ₹${installmentAmount.toLocaleString('en-IN')}`);
     }
-
-    if (isInstallmentScheme && selectedOption === "custom" && amountNum < installmentAmount) {
-      errors.push(`Amount must be at least ₹${installmentAmount.toLocaleString('en-IN')} for installment scheme`);
-    }
-
-    // Check for decimal values
+    // Check for decimal values (keep integer requirement)
     if (!Number.isInteger(amountNum)) {
       errors.push("Amount must be a whole number (no decimal places)");
     }
@@ -210,7 +246,7 @@ const PaymentModal = ({
         order_amount: amount,
         order_currency: "INR",
         customer_name: customerInfo?.customer_name || "",
-        customer_email: customerInfo?.customer_email || NaN,
+        customer_email: customerInfo?.customer_email || "",
         customer_phone: customerInfo?.customer_phone || "",
         payment_methods: "upi,cc,dc,nb",
       };
@@ -257,6 +293,16 @@ const PaymentModal = ({
     }).format(amount);
   };
 
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "Not Available";
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   const isPaymentDisabled = () => {
     return loading || validationErrors.length > 0 || !paymentAmount;
   };
@@ -286,11 +332,31 @@ const PaymentModal = ({
       ].filter(amount => amount > 0);
     } else {
       return [
-        DEFAULT_AMOUNT,
         Math.min(50000, MAX_PAYMENT_AMOUNT, balanceAmount),
         Math.min(100000, MAX_PAYMENT_AMOUNT, balanceAmount),
+        Math.min(250000, MAX_PAYMENT_AMOUNT, balanceAmount),
         Math.min(balanceAmount, MAX_PAYMENT_AMOUNT)
       ].filter(amount => amount > 0);
+    }
+  };
+
+  const getPaymentTitle = () => {
+    if (isInstallmentScheme && nextInstallment) {
+      return `Pay Installment #${nextInstallment.installment_number}`;
+    } else if (isSinglePaymentScheme) {
+      return "Pay Balance Amount";
+    } else {
+      return "Make Payment";
+    }
+  };
+
+  const getPaymentDescription = () => {
+    if (isInstallmentScheme && nextInstallment) {
+      return `Installment #${nextInstallment.installment_number} - Due ${formatDate(nextInstallment.due_date)}`;
+    } else if (isSinglePaymentScheme) {
+      return "Complete your remaining payment";
+    } else {
+      return "Make a payment towards your investment";
     }
   };
 
@@ -300,8 +366,11 @@ const PaymentModal = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CreditCard className="w-5 h-5" />
-            {isInstallmentScheme ? "Make Payment" : "Complete Payment"}
+            {getPaymentTitle()}
           </DialogTitle>
+          <p className="text-sm text-muted-foreground mt-1">
+            {getPaymentDescription()}
+          </p>
         </DialogHeader>
 
         {/* Unit Information */}
@@ -315,35 +384,57 @@ const PaymentModal = ({
                 <p className="text-xs text-muted-foreground">
                   {unit.unit_number}
                 </p>
+                <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+                  <MapPin className="w-3 h-3" />
+                  <span>{unit.project.project_code} - Floor {unit.project.floor_number}</span>
+                </div>
               </div>
-              <Badge variant="outline" className="bg-amber-50 text-amber-700">
-                {unit.scheme.scheme_name}
-              </Badge>
+              <div className="text-right">
+                <Badge variant="outline" className="bg-amber-50 text-amber-700 capitalize">
+                  {unit.scheme.scheme_type.replace('_', ' ')}
+                </Badge>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {unit.scheme.scheme_name}
+                </p>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
                 <span className="text-muted-foreground">Total Investment:</span>
                 <p className="font-medium">
-                  {formatCurrency(unit.total_investment)}
+                  {formatCurrency(totalInvestment)}
                 </p>
               </div>
               <div>
-                <span className="text-muted-foreground">Balance:</span>
+                <span className="text-muted-foreground">Already Paid:</span>
+                <p className="font-medium text-green-600">
+                  {formatCurrency(unit.user_paid || 0)}
+                </p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Remaining Balance:</span>
                 <p className="font-medium text-red-600">
-                  {formatCurrency(unit.balance_amount)}
+                  {formatCurrency(balanceAmount)}
                 </p>
               </div>
               {isInstallmentScheme && (
-                <div className="col-span-2">
+                <div>
                   <span className="text-muted-foreground">
-                    Monthly Installment:
+                    {nextInstallment ? 'Due Amount:' : 'Installment Amount:'}
                   </span>
-                  <p className="font-medium text-green-600">
+                  <p className="font-medium text-amber-600">
                     {formatCurrency(installmentAmount)}
                   </p>
                 </div>
               )}
             </div>
+            {nextInstallment && nextInstallment.installment_status === 'partial' && (
+              <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded-md">
+                <p className="text-xs text-blue-700">
+                  ℹ️ Partial payment of {formatCurrency(nextInstallment.paid_amount)} already received for this installment
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -400,17 +491,17 @@ const PaymentModal = ({
                   <RadioGroupItem value="installment" id="installment" />
                   <Label htmlFor="installment" className="flex-1 cursor-pointer">
                     <div className="flex justify-between items-center">
-                      <span>Monthly Installment</span>
+                      <span>Pay Installment</span>
                       <span className="font-semibold text-amber-600">
                         {formatCurrency(installmentAmount)}
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Pay your regular monthly installment
+                      {nextInstallment ? `Installment #${nextInstallment.installment_number}` : 'Regular installment payment'}
                     </p>
                   </Label>
                 </div>
-                {/* <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2">
                   <RadioGroupItem value="custom" id="custom" />
                   <Label htmlFor="custom" className="flex-1 cursor-pointer">
                     <div className="flex justify-between items-center">
@@ -420,10 +511,10 @@ const PaymentModal = ({
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Pay any amount (min: {formatCurrency(installmentAmount)})
+                      Pay any amount
                     </p>
                   </Label>
-                </div> */}
+                </div>
               </RadioGroup>
             </>
           )}
@@ -462,7 +553,7 @@ const PaymentModal = ({
             {/* Amount Suggestions */}
           {!isInstallmentScheme && (
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Suggested Amounts:</Label>
+              <Label className="text-sm font-medium">Quick Amounts:</Label>
               <div className="flex gap-2 flex-wrap">
                 {getAmountSuggestions().map((amount, index) => (
                   <Button
@@ -489,9 +580,6 @@ const PaymentModal = ({
 
             <p className="text-xs text-muted-foreground font-medium">
               Maximum payment amount: ₹{MAX_PAYMENT_AMOUNT.toLocaleString('en-IN')} (10 lakhs)
-              {isInstallmentScheme && selectedOption === "custom" && (
-                <span> • Minimum: {formatCurrency(installmentAmount)}</span>
-              )}
             </p>
           </div>
         </div>
@@ -514,14 +602,14 @@ const PaymentModal = ({
                   {paymentAmount ? formatCurrency(parseFloat(paymentAmount)) : "₹0"}
                 </span>
               </div>
-              {isInstallmentScheme && selectedOption === "custom" && parseFloat(paymentAmount) > installmentAmount && (
+              {isInstallmentScheme && selectedOption === "custom" && parseFloat(paymentAmount) > installmentAmount && Number(paymentAmount) <= 1000000 && (
                 <div className="text-xs text-green-600 bg-green-100 p-2 rounded">
-                  ✓ Includes monthly installment of {formatCurrency(installmentAmount)} + additional payment
+                  ✓ Includes installment of {formatCurrency(installmentAmount)} + additional payment
                 </div>
               )}
-              {validationErrors.length === 0 && paymentAmount && (
-                <div className="text-xs text-green-600">
-                  ✓ This amount is within acceptable limits
+              {Number(paymentAmount) > 1000000 && (
+                <div className="text-xs text-red-600">
+                  ✗ Amount cannot exceed ₹10,00,000
                 </div>
               )}
             </div>
@@ -560,7 +648,7 @@ const PaymentModal = ({
           <Button
             onClick={handlePayment}
             disabled={isPaymentDisabled()}
-            className="flex-1 bg-amber-400 hover:bg-amber-500"
+            className="flex-1 bg-amber-500 hover:bg-amber-600 text-white"
           >
             {loading ? (
               <>
@@ -578,7 +666,7 @@ const PaymentModal = ({
 
         {/* Security Note */}
         <div className="flex items-center justify-center space-x-1 text-xs text-muted-foreground">
-          <Lock className="w-4 h-4 fill-amber-300" strokeWidth={1.5} />
+          <Lock className="w-4 h-4 text-amber-500" />
           <span>Your payment is secure and encrypted</span>
         </div>
       </DialogContent>
