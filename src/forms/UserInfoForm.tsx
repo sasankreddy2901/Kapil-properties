@@ -35,6 +35,18 @@ const UserInfoForm = ({
     gst: '',
     passport: '',
   });
+  
+  // NEW: Track touched fields to show errors only after interaction
+  const [touched, setTouched] = useState({
+    phone_number: false,
+    pan_number: false,
+    aadhar_number: false,
+    gst_number: false,
+    passport_number: false,
+    account_number: false,
+    ifsc_code: false,
+  });
+
   const [aadharFile, setAadharFile] = useState<File | null>(null);
   const aadharInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -76,6 +88,11 @@ const UserInfoForm = ({
       ...account.data,
       [field]: value
     });
+  };
+
+  // NEW: Generic onBlur handler to mark field as touched
+  const handleBlur = (field: string) => {
+    setTouched(prev => ({ ...prev, [field]: true }));
   };
 
   const handleAddressChange = (type: 'present' | 'permanent', field: keyof Address, value: string) => {
@@ -321,6 +338,11 @@ const UserInfoForm = ({
   const data = account.data;
   const verified = account.verified;
 
+  // NEW: Helper to check if field has error (touched AND invalid)
+  const hasError = (field: string, value: string) => {
+    return touched[field as keyof typeof touched] && !!getFieldError(field, value);
+  };
+
   return (
     <Card className="w-full">
       <CardHeader className="flex flex-row items-center justify-between">
@@ -552,10 +574,11 @@ const UserInfoForm = ({
               id={`phone_number-${account.id}`}
               value={data.phone_number}
               onChange={(e) => handleChange('phone_number', e.target.value)}
+              onBlur={() => handleBlur('phone_number')}  // NEW: Mark as touched on blur
               placeholder="+91 9876543210"
-              className={getFieldError('phone_number', data.phone_number) ? 'border-red-500' : ''}
+              className={hasError('phone_number', data.phone_number) ? 'border-red-500' : ''}  // UPDATED: Use hasError
             />
-            {getFieldError('phone_number', data.phone_number) && (
+            {hasError('phone_number', data.phone_number) && (  // UPDATED: Use hasError
               <p className="text-red-500 text-xs mt-1">
                 {getFieldError('phone_number', data.phone_number)}
               </p>
@@ -592,8 +615,9 @@ const UserInfoForm = ({
                     id={`pan_number-${account.id}`}
                     value={data.pan_number}
                     onChange={(e) => handleChange('pan_number', e.target.value.toUpperCase())}
+                    onBlur={() => handleBlur('pan_number')}  // NEW: Mark as touched on blur
                     placeholder="ABCDE1234F"
-                    className={errors.pan || getFieldError('pan_number', data.pan_number) ? 'border-red-500' : ''}
+                    className={(errors.pan || hasError('pan_number', data.pan_number)) ? 'border-red-500' : ''}  // UPDATED: Combine with hasError
                     maxLength={10}
                   />
                   <Button
@@ -604,7 +628,7 @@ const UserInfoForm = ({
                     {loading.pan ? 'Verifying...' : verified.pan ? <CheckCircle className="w-4 h-4 text-green-500" /> : 'Verify'}
                   </Button>
                 </div>
-                {getFieldError('pan_number', data.pan_number) && (
+                {hasError('pan_number', data.pan_number) && (  // UPDATED: Use hasError for required/format errors
                   <p className="text-red-500 text-xs mt-1">
                     {getFieldError('pan_number', data.pan_number)}
                   </p>
@@ -622,8 +646,9 @@ const UserInfoForm = ({
                     id={`aadhar_number-${account.id}`}
                     value={data.aadhar_number}
                     onChange={(e) => handleChange('aadhar_number', e.target.value.replace(/\D/g, ''))}
+                    onBlur={() => handleBlur('aadhar_number')}  // NEW: Mark as touched on blur
                     placeholder="123456789012"
-                    className={errors.aadhar || getFieldError('aadhar_number', data.aadhar_number) ? 'border-red-500' : ''}
+                    className={(errors.aadhar || hasError('aadhar_number', data.aadhar_number)) ? 'border-red-500' : ''}  // UPDATED: Combine with hasError
                     maxLength={12}
                   />
                   <Button
@@ -634,23 +659,22 @@ const UserInfoForm = ({
                     {loading.aadhar ? 'Verifying...' : verified.aadhar ? <CheckCircle className="w-4 h-4 text-green-500" /> : 'Verify'}
                   </Button>
                 </div>
-                <input className="mt-2 block w-full text-sm text-gray-500"
+                <input 
+                  className="mt-2 block w-full text-sm text-gray-500"
                   type="file"
                   accept="image/jpeg,image/png"
                   ref={aadharInputRef}
-
                   onChange={(e) => {
                     const file = e.target.files?.[0] || null;
                     setAadharFile(file);
-                  }
-                }
+                  }}
                 />
                 {aadharFile && (
                   <p className="text-xs text-green-600 mt-1">
                     File selected: {aadharFile.name}
                   </p>
                 )}
-                {getFieldError('aadhar_number', data.aadhar_number) && (
+                {hasError('aadhar_number', data.aadhar_number) && (  // UPDATED: Use hasError for required/format errors
                   <p className="text-red-500 text-xs mt-1">
                     {getFieldError('aadhar_number', data.aadhar_number)}
                   </p>
@@ -671,8 +695,9 @@ const UserInfoForm = ({
                   id={`gst_number-${account.id}`}
                   value={data.gst_number}
                   onChange={(e) => handleChange('gst_number', e.target.value.toUpperCase())}
+                  onBlur={() => handleBlur('gst_number')}  // NEW: Mark as touched on blur
                   placeholder="07AABCU9603R1ZM"
-                  className={errors.gst || getFieldError('gst_number', data.gst_number) ? 'border-red-500' : ''}
+                  className={(errors.gst || hasError('gst_number', data.gst_number)) ? 'border-red-500' : ''}  // UPDATED: Combine with hasError
                   maxLength={15}
                 />
                 <Button
@@ -683,7 +708,7 @@ const UserInfoForm = ({
                   {loading.gst ? 'Verifying...' : verified.gst ? <CheckCircle className="w-4 h-4 text-green-500" /> : 'Verify'}
                 </Button>
               </div>
-              {getFieldError('gst_number', data.gst_number) && (
+              {hasError('gst_number', data.gst_number) && (
                 <p className="text-red-500 text-xs mt-1">
                   {getFieldError('gst_number', data.gst_number)}
                 </p>
@@ -703,8 +728,9 @@ const UserInfoForm = ({
                   id={`passport_number-${account.id}`}
                   value={data.passport_number}
                   onChange={(e) => handleChange('passport_number', e.target.value.toUpperCase())}
+                  onBlur={() => handleBlur('passport_number')}  // NEW: Mark as touched on blur
                   placeholder="PA1079341954215"
-                  className={errors.passport || getFieldError('passport_number', data.passport_number) ? 'border-red-500' : ''}
+                  className={(errors.passport || hasError('passport_number', data.passport_number)) ? 'border-red-500' : ''}  // UPDATED: Combine with hasError
                   maxLength={18}
                 />
                 <Button
@@ -715,7 +741,7 @@ const UserInfoForm = ({
                   {loading.passport ? 'Verifying...' : verified.passport ? <CheckCircle className="w-4 h-4 text-green-500" /> : 'Verify'}
                 </Button>
               </div>
-              {getFieldError('passport_number', data.passport_number) && (
+              {hasError('passport_number', data.passport_number) && (
                 <p className="text-red-500 text-xs mt-1">
                   {getFieldError('passport_number', data.passport_number)}
                 </p>
@@ -760,11 +786,12 @@ const UserInfoForm = ({
                   id={`account_number-${account.id}`}
                   value={data.account_details.account_number}
                   onChange={(e) => handleBankDetailsChange('account_number', e.target.value.replace(/\D/g, ''))}
+                  onBlur={() => handleBlur('account_number')}  // NEW: Mark as touched on blur
                   placeholder="Enter account number"
-                  className={getFieldError('account_number', data.account_details.account_number) ? 'border-red-500' : ''}
+                  className={hasError('account_number', data.account_details.account_number) ? 'border-red-500' : ''}  // UPDATED: Use hasError
                   maxLength={18}
                 />
-                {getFieldError('account_number', data.account_details.account_number) && (
+                {hasError('account_number', data.account_details.account_number) && (  // UPDATED: Use hasError
                   <p className="text-red-500 text-xs mt-1">
                     {getFieldError('account_number', data.account_details.account_number)}
                   </p>
@@ -776,11 +803,12 @@ const UserInfoForm = ({
                   id={`ifsc_code-${account.id}`}
                   value={data.account_details.ifsc_code}
                   onChange={(e) => handleBankDetailsChange('ifsc_code', e.target.value.toUpperCase())}
+                  onBlur={() => handleBlur('ifsc_code')}  // NEW: Mark as touched on blur
                   placeholder="SBIN0000123"
-                  className={getFieldError('ifsc_code', data.account_details.ifsc_code) ? 'border-red-500' : ''}
+                  className={hasError('ifsc_code', data.account_details.ifsc_code) ? 'border-red-500' : ''}  // UPDATED: Use hasError
                   maxLength={11}
                 />
-                {getFieldError('ifsc_code', data.account_details.ifsc_code) && (
+                {hasError('ifsc_code', data.account_details.ifsc_code) && (  // UPDATED: Use hasError
                   <p className="text-red-500 text-xs mt-1">
                     {getFieldError('ifsc_code', data.account_details.ifsc_code)}
                   </p>

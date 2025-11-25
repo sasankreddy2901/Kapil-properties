@@ -819,63 +819,6 @@ const SipTracker = () => {
                     </CardContent>
                   </Card>
                 )}
-              <Card className="border-0 shadow-md">
-                <CardHeader className="border-b bg-card p-4 sm:p-6">
-                  <CardTitle className="text-base sm:text-lg text-foreground">
-                    Payment Rules
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 sm:p-6">
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                      <Award className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-foreground text-sm">
-                          Early Payment Rebates
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Get rebates for paying before due date
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-foreground text-sm">
-                          Late Payment Penalty
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Penalties apply after due date
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CreditCard className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-foreground text-sm">
-                          Flexible Payments
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Pay monthly installment or custom amount
-                        </p>
-                      </div>
-                    </div>
-                    {isSinglePaymentScheme && (
-                      <div className="flex items-start gap-3">
-                        <Calendar className="w-5 h-5 text-purple-500 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <p className="font-medium text-foreground text-sm">
-                            90-Day Balance Payment
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Complete payment within 90 days of first payment
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
             </div>
           </div>
 
