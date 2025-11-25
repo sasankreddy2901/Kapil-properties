@@ -8,12 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   Tabs,
   TabsContent,
   TabsList,
@@ -278,13 +272,32 @@ const ProjectDetail = () => {
     project?.website_url &&
       window.open(project.website_url, "_blank", "noopener,noreferrer");
   };
-  const [isBrochureOpen, setIsBrochureOpen] = useState(false);
-  const [activeBrochureIndex, setActiveBrochureIndex] = useState(0);
 
   const isImageFile = (url: string) => {
     const imageExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
     return imageExtensions.some((ext) => url.toLowerCase().endsWith(ext));
   };
+
+  const handleDownloadAllBrochures = async () => {
+    if (!project?.brochure?.length) {
+      toast({
+        title: "No brochures found",
+        description: "This project does not have brochures.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    for (const url of project.brochure) {
+      await handleDownloadFile(url); // You already wrote this function
+    }
+
+    toast({
+      title: "Download started",
+      description: `Downloading ${project.brochure.length} file(s).`,
+    });
+  };
+
 
   const handleDownloadFile = async (url: string) => {
     try {
@@ -718,26 +731,13 @@ const ProjectDetail = () => {
                   </Button>
 
                   <Button
-                    onClick={() => {
-                      if (!isAuthenticated) {
-                        toast({
-                          title: "Authentication Required",
-                          description: "Please login to view brochures",
-                          variant: "destructive",
-                        });
-                        navigate("/login", { state: { from: `/project/${id}` } });
-                      } else {
-                        setIsBrochureOpen(true);
-                      }
-                    }}
+                    onClick={handleDownloadAllBrochures}
                     variant="outline-luxury"
                     className="w-full"
                   >
                     <Download className="w-4 h-4 mr-2" />
-                    View Brochures
+                    Download Brochures
                   </Button>
-
-
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-border">
@@ -800,103 +800,6 @@ const ProjectDetail = () => {
           </div>
         </div>
       </section>
-      {/* ==== BROCHURE POPUP ==== */}
-      <Dialog open={isBrochureOpen} onOpenChange={setIsBrochureOpen}>
-        <DialogContent className="max-w-4xl bg-background/95 backdrop-blur-xl border-border">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-semibold text-gradient-yellow">
-              Project Brochures
-            </DialogTitle>
-          </DialogHeader>
-
-          {project?.brochure?.length ? (
-            <div className="mt-4 space-y-6">
-              {/* IMAGE PREVIEW SECTION */}
-              {isImageFile(project.brochure[activeBrochureIndex]) ? (
-                <div className="relative aspect-video rounded-lg overflow-hidden bg-black/20 flex items-center justify-center">
-                  <img
-                    src={project.brochure[activeBrochureIndex]}
-                    alt="Brochure preview"
-                    className="object-contain max-h-[70vh]"
-                  />
-                  {project.brochure.length > 1 && (
-                    <>
-                      <button
-                        onClick={() =>
-                          setActiveBrochureIndex(
-                            (i) =>
-                              (i - 1 + project.brochure.length) %
-                              project.brochure.length
-                          )
-                        }
-                        className="absolute left-2 bg-black/40 hover:bg-black/60 p-2 rounded-full"
-                      >
-                        <ChevronLeft className="w-5 h-5 text-white" />
-                      </button>
-                      <button
-                        onClick={() =>
-                          setActiveBrochureIndex(
-                            (i) => (i + 1) % project.brochure.length
-                          )
-                        }
-                        className="absolute right-2 bg-black/40 hover:bg-black/60 p-2 rounded-full"
-                      >
-                        <ChevronRight className="w-5 h-5 text-white" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              ) : (
-                /* NON-IMAGE FILES */
-                <div className="space-y-3">
-                  {project.brochure.map((file, i) => {
-                    const fileName = file.split("/").pop();
-                    return (
-                      <div
-                        key={i}
-                        className="flex items-center justify-between p-3 border rounded-lg bg-card/50"
-                      >
-                        <div className="flex items-center gap-2">
-                          <FileText className="w-5 h-5 text-yellow-500" />
-                          <span className="text-sm truncate max-w-[250px]">
-                            {fileName}
-                          </span>
-                        </div>
-                        <Button
-                          variant="outline-luxury"
-                          size="sm"
-                          onClick={() => handleDownloadFile(file)}
-                        >
-                          <Download className="w-4 h-4 mr-2" />
-                          Download
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* DOWNLOAD BUTTON */}
-              {isImageFile(project.brochure[activeBrochureIndex]) && (
-                <div className="flex justify-center">
-                  <Button
-                    onClick={() =>
-                      handleDownloadFile(project.brochure[activeBrochureIndex])
-                    }
-                    variant="luxury"
-                    className="w-auto"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Download This Image
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="text-muted-foreground">No brochures available.</p>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
