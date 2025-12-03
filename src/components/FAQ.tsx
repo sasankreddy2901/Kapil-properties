@@ -1,161 +1,213 @@
 // src/components/FAQ.tsx
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const FAQ = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
   const faqs = [
-  {
-    question: "What is the minimum investment amount?",
-    answer:
-      "Start your investment journey with just ₹36 lakhs for a commercial unit that offering up to 18%* annual returns.",
-  },
-  {
-    question: "How many Payment options are available?",
-    answer:
-      "You can choose between two payment options – a single  payment or a monthly installment plan. Pick the one that suits you best.",
-  },
-  {
-    question: "How does the installment plan work?",
-    answer:
-      "You can opt for a flexible installment plan where you make monthly payments for a set duration. Once all installments are completed, you start receiving a fixed rental income every month thereafter.",
-  },
-  
+    {
+      question: "Can owning an asset in Kapil Business Park generate superior regular income compared to traditional investment options?",
+      answer: "The short answer is yes. Owning an income-generating asset in Kapil Business Park offers guaranteed regular income along with capital appreciation, making it a more profitable option than most traditional investments. You receive regular income through monthly rental inflows, which are both stable and attractive."
+    },
+    {
+      question: "What is the procedure to acquire ownership of a commercial asset online?",
+      answer: "i) Register yourself and furnish your Aadhaar and PAN details on the online purchase portal.\nii) Log in, choose your preferred asset from our world-class office spaces, and complete your payment securely.\niii) Our dedicated support team will help you with the documentation process.\niv) Post documentation, you will start earning your returns after a waiting period of 3 years from the date of your investment."
+    },
+    {
+      question: "How safe is it to acquire ownership of a commercial real estate asset online?",
+      answer: "It is completely safe to acquire ownership of a commercial real estate asset online. Your online purchase is backed by a tangible, real-world physical asset (office space unit), and the transactions are secured by cutting-edge technology. This trust factor is strengthened by the legacy of Kapil Group, the renowned corporate conglomerate that has become a household name in the states of Telangana and Andhra Pradesh, and embodies decades of trust and transparency at its core."
+    },
+    {
+      question: "What do I get with the ownership of an asset worth Rs. 18 lakh?",
+      answer: "Ownership of an asset starts at a minimum of Rs. 18 lakh per unit. In an asset worth Rs. 18 Lakh, you will be allocated 60 sq. ft. of office space, which will cumulatively grow to 120 sq. ft. over 7 years. Returns are earned based on the office space area. After this 7-year period, you can potentially earn up to 18% returns* on your investment (ROI)."
+    },
+    {
+      question: "How does the EMI plan for the ownership of an asset work out?",
+      answer: "In the EMI plan, you will own a commercial asset by paying Rs. 1 lakh per month for 36 months. From the 37th month, you will start enjoying a rental income of Rs. 31,500 per month."
+    },
+    {
+      question: "How can NRIs own an asset in Kapil Business Park?",
+      answer: "NRIs (Non-Resident Indians) can definitely own an asset in Kapil Business Park, subject to compliance with FEMA (Foreign Exchange Management Act). Our professional team will assist NRI customers with the required documentation. For customers' convenience, Kapil Properties has established a secure and innovative digital platform that lets them purchase an asset in Kapil Business Park online, from anywhere across the globe."
+    },
+    {
+      question: "Will I receive legal documents for my asset?",
+      answer: "Absolutely. You'll receive legal documents that define your asset ownership, rights, and the terms guiding them, all reviewed and validated by legal professionals."
+    },
+    {
+      question: "Will my returns be secure and stable?",
+      answer: "Yes, we assure you that your rental inflows will be secure and stable at all times. Your rental income from Kapil Business Park will be uninterrupted, irrespective of tenant occupancy. Apart from the rental income, you will also enjoy capital appreciation of the asset in the long term."
+    },
+    {
+      question: "Who manages the property and tenancy?",
+      answer: "Sit back and relax. Kapil Properties takes care of everything - tenant management, maintenance, and legal compliance - so that you can earn returns passively."
+    },
+    {
+      question: "Can I own multiple office space units in Kapil Business Park?",
+      answer: "Yes, you can own multiple office space units in Kapil Business Park."
+    },
+    {
+      question: "Can I transfer my asset to a dear one?",
+      answer: "Yes, you can transfer your asset to a dear one anytime."
+    },
+    {
+      question: "Can the income generated by my asset be credited to my aged parents' or other dependants' bank accounts?",
+      answer: "Certainly! The income generated by your asset in Kapil Business Park can be directly credited to your parents' or other dependants' bank accounts so that they can enjoy uninterrupted cash inflows."
+    },
+    {
+      question: "Can I expect an increase in my returns?",
+      answer: "Yes, apart from the assured rental income and capital appreciation, you can also expect potential periodic rental escalations."
+    },
+    {
+      question: "Can I undertake a physical tour of the project site?",
+      answer: "Definitely! You can conveniently undertake a physical tour of our project site. For more details on this, you can reach out to our support team at the contact number or email address given on this website."
+    },
+    {
+      question: "Can I sell my asset later?",
+      answer: "Yes. Kapil Properties offers assisted resale options that allow you to sell your asset to other interested buyers, subject to applicable terms and conditions. While real estate is generally a long-term investment, we aim to provide flexible exit opportunities to support your financial goals."
+    },
+    {
+      question: "Is this investment model based on the fractional ownership concept?",
+      answer: "Yes, this investment model is based on the fractional ownership concept. When you invest in an office space unit in Kapil Business Park, you're investing in a fraction of its ownership; this means you will co-own a unit along with other co-owners. Your rental income from such fractional ownership will be proportional to the size of your investment. For more details on this, please reach out to our support team using the contact information provided on this website."
+    },
+    {
+      question: "I have more questions.",
+      answer: "Please visit our Contact Us page and leave us a message with your question, or call us to get more information."
+    }
+  ];
 
-  // -------------------------------------------------
-  //  ORIGINAL FAQS (kept in the same order)
-  // -------------------------------------------------
-  {
-    question: "Are returns guaranteed and secure?",
-    answer:
-      "Yes, we guarantee uninterrupted rental income regardless of occupancy, backed by our comprehensive tenant management and legal compliance.",
-  },
-  {
-    question: "Can NRIs invest in this project?",
-    answer:
-      "Absolutely. NRIs can invest subject to FEMA compliance, with our team providing complete documentation support through our secure platform.",
-  },
-  {
-    question: "Who handles property management?",
-    answer:
-      "Our professional facility management team handles everything - tenant relations, maintenance, legal compliance - ensuring truly passive income for you.",
-  },
-  {
-    question: "What legal documentation is provided?",
-    answer:
-      "You receive comprehensive legal documents defining your ownership rights, terms, and obligations, all reviewed by legal professionals for complete transparency.",
-  },
-];
-
+  const displayedFaqs = showAll ? faqs : faqs.slice(0, 8);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 py-20">
-      <div className="container-professional">
-        <div className="text-center mb-16 animate-fade-in-scale">
-          <div className="inline-block mb-4">
-            <span className="bg-yellow-100 text-yellow-700 px-4 py-2 rounded-full text-sm font-semibold">
-              Got Questions?
-            </span>
+    <section className="py-24 bg-gradient-to-br from-gray-50 to-white relative overflow-hidden">
+      {/* Decorative Background Elements */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+
+      <div className="container-professional relative z-10">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 bg-white border border-primary/20 rounded-full px-5 py-2.5 shadow-sm mb-6">
+            <HelpCircle className="w-4 h-4 text-primary" />
+            <span className="text-sm font-semibold text-primary">Investor FAQs</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900">
-            Frequently Asked <span className="text-yellow-600">Questions</span>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
+            Your Questions, <span className="text-primary">Answered</span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Find answers to common questions about investing in Kapil Business Park
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Everything you need to know about investing in Kapil Business Park
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto space-y-4">
-          {faqs.map((faq, index) => (
+        {/* FAQ Grid - Two Column Layout */}
+        <div className="grid md:grid-cols-2 gap-6 max-w-7xl mx-auto">
+          {displayedFaqs.map((faq, index) => (
             <div
               key={index}
-              className="group animate-slide-in-up"
-              style={{ animationDelay: `${index * 80}ms` }}
+              className={`group ${openIndex === index ? 'md:col-span-2' : ''}`}
             >
-              <button
-                onClick={() => toggleFAQ(index)}
-                className="w-full text-left bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden"
+              <div
+                className={`bg-white rounded-2xl border-2 transition-all duration-300 overflow-hidden ${openIndex === index
+                    ? 'border-primary shadow-xl shadow-primary/10'
+                    : 'border-gray-200 hover:border-primary/30 shadow-md hover:shadow-lg'
+                  }`}
               >
-                <div className="p-6 md:p-8">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-8 h-8 rounded-lg bg-yellow-100 flex items-center justify-center flex-shrink-0">
-                          <span className="text-yellow-600 font-bold text-sm">
-                            Q{index + 1}
-                          </span>
-                        </div>
-                        <h3 className="text-lg md:text-xl font-bold text-gray-900 group-hover:text-yellow-600 transition-colors duration-300">
-                          {faq.question}
-                        </h3>
+                <button
+                  onClick={() => toggleFAQ(index)}
+                  className="w-full text-left p-6"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${openIndex === index
+                          ? 'bg-primary text-white'
+                          : 'bg-primary/10 text-primary group-hover:bg-primary/20'
+                        }`}>
+                        <span className="font-bold text-sm">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
                       </div>
                     </div>
-                    <div
-                      className={`w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
-                        openIndex === index ? "rotate-180 bg-yellow-600" : ""
-                      }`}
-                    >
-                      <ArrowRight
-                        className={`w-5 h-5 transition-colors duration-300 ${
-                          openIndex === index ? "text-white" : "text-yellow-600"
-                        } transform rotate-90`}
-                      />
+                    <div className="flex-1 min-w-0">
+                      <h3 className={`font-semibold mb-1 transition-colors duration-300 ${openIndex === index
+                          ? 'text-primary text-lg'
+                          : 'text-gray-900 group-hover:text-primary'
+                        }`}>
+                        {faq.question}
+                      </h3>
+                    </div>
+                    <div className="flex-shrink-0">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300 ${openIndex === index
+                          ? 'bg-primary/10 rotate-180'
+                          : 'bg-gray-100 group-hover:bg-primary/10'
+                        }`}>
+                        <ChevronDown className={`w-4 h-4 transition-colors duration-300 ${openIndex === index ? 'text-primary' : 'text-gray-600'
+                          }`} />
+                      </div>
                     </div>
                   </div>
 
+                  {/* Answer */}
                   <div
-                    className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                      openIndex === index
-                        ? "max-h-96 opacity-100 mt-4"
-                        : "max-h-0 opacity-0"
-                    }`}
+                    className={`overflow-hidden transition-all duration-500 ${openIndex === index
+                        ? 'max-h-[600px] opacity-100 mt-4'
+                        : 'max-h-0 opacity-0'
+                      }`}
                   >
-                    <div className="pl-11 pr-4">
-                      <div className="h-px bg-gradient-to-r from-yellow-200 via-yellow-400 to-transparent mb-4"></div>
-                      <p className="text-gray-700 leading-relaxed text-base">
+                    <div className="pl-14 pr-4 pb-2">
+                      <div className="h-px bg-gradient-to-r from-primary/30 to-transparent mb-4"></div>
+                      <p className="text-gray-600 leading-relaxed whitespace-pre-line">
                         {faq.answer}
                       </p>
                     </div>
                   </div>
-                </div>
-
-                {openIndex === index && (
-                  <div className="h-1 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600"></div>
-                )}
-              </button>
+                </button>
+              </div>
             </div>
           ))}
         </div>
 
-        <div
-          className="mt-16 text-center animate-fade-in-scale"
-          style={{ animationDelay: "0.5s" }}
-        >
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 md:p-10 max-w-2xl mx-auto">
-            <h3 className="text-2xl font-bold mb-4 text-gray-900">
-              Still have questions?
-            </h3>
-            <p className="text-gray-600 mb-6 leading-relaxed">
-              Our investment consultants are here to help you make informed decisions
-            </p>
-            <Link to="/contact">
-              <Button className="bg-yellow-600 hover:bg-yellow-700 text-white px-8 py-3 text-base font-semibold rounded-lg transition-all duration-300 hover:transform hover:scale-105">
-                Contact Our Team
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
+        {/* View All Button */}
+        {!showAll && faqs.length > 8 && (
+          <div className="text-center mt-10">
+            <Button
+              onClick={() => setShowAll(true)}
+              className="bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white font-semibold px-8 py-6 text-base rounded-xl transition-all shadow-lg hover:shadow-xl"
+            >
+              View All {faqs.length} FAQs
+              <ArrowRight className="ml-2 w-4 h-4" />
+            </Button>
+          </div>
+        )}
+
+        {/* Contact CTA */}
+        <div className="mt-20 max-w-4xl mx-auto">
+          <div className="relative bg-gradient-to-br from-primary to-orange-600 rounded-3xl p-10 md:p-12 text-center overflow-hidden">
+            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+            <div className="relative z-10">
+              <h3 className="text-2xl md:text-3xl font-bold mb-3 text-white">
+                Still Have Questions?
+              </h3>
+              <p className="text-white/90 mb-8 text-lg max-w-2xl mx-auto">
+                Our investment consultants are ready to provide personalized guidance
+              </p>
+              <Link to="/contact">
+                <Button className="bg-white text-primary hover:bg-gray-100 font-bold px-10 py-6 text-lg rounded-xl transition-all shadow-xl hover:scale-105">
+                  Talk to Our Experts
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

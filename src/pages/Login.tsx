@@ -3,12 +3,13 @@ import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ArrowLeft, LogIn, Phone, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { userApi } from "@/api/userApi";
+import logo from "@/assets/kapil group.png";
+import buildingImage from "@/assets/luxury-building.jpg";
 
 // Country code data
 const COUNTRY_CODES = [
@@ -65,12 +66,12 @@ const Login = () => {
 
   const handleSendOtp = async () => {
     const digitsOnly = phoneNumber.replace(/\D/g, '');
-    
+
     if (!digitsOnly) {
       toast({ title: "Error", description: "Please enter your phone number", variant: "destructive" });
       return;
     }
-    
+
     if (!validatePhoneNumber(phoneNumber)) {
       toast({ title: "Error", description: "Please enter a valid phone number", variant: "destructive" });
       return;
@@ -134,21 +135,21 @@ const Login = () => {
     } catch (err: any) {
       // Properly extract error message from backend
       const backendMessage = err.response?.data?.message || "Login failed. Please check your connection.";
-      
+
       // Handle specific backend error messages
       if (backendMessage === "User not found. Please register") {
         setError("User not found. Please register first.");
-        toast({ 
-          title: "User Not Found", 
-          description: "This phone number is not registered. Please create an account first.", 
-          variant: "destructive" 
+        toast({
+          title: "User Not Found",
+          description: "This phone number is not registered. Please create an account first.",
+          variant: "destructive"
         });
       } else if (backendMessage === "Invalid or expired OTP") {
         setError("Invalid or expired OTP. Please request a new OTP.");
-        toast({ 
-          title: "Invalid OTP", 
-          description: "The OTP you entered is invalid or has expired. Please request a new one.", 
-          variant: "destructive" 
+        toast({
+          title: "Invalid OTP",
+          description: "The OTP you entered is invalid or has expired. Please request a new one.",
+          variant: "destructive"
         });
       } else {
         setError(backendMessage);
@@ -186,14 +187,14 @@ const Login = () => {
   // Reset OTP state when phone number changes during OTP phase
   const handlePhoneNumberChangeWithReset = (value: string) => {
     const formatted = formatPhoneNumber(value);
-    
+
     // If OTP field is showing and phone number actually changes, reset OTP state
     if (showOtpField && formatted !== phoneNumber) {
       setShowOtpField(false);
       setOtp("");
       setSuccess("");
     }
-    
+
     setPhoneNumber(formatted);
   };
 
@@ -204,205 +205,237 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8">
-          <Link 
-            to="/" 
-            className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
-          </Link>
+    <div className="min-h-screen bg-background flex">
+      {/* Left Side - Branding & Image */}
+      <div className="hidden lg:flex lg:w-1/2 relative bg-black">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/80 to-black/90 z-10" />
+        <img
+          src={buildingImage}
+          alt="Luxury Building"
+          className="absolute inset-0 w-full h-full object-cover opacity-60"
+        />
+        <div className="relative z-20 flex flex-col justify-between p-12 h-full text-white">
+          <div className="flex items-center space-x-3">
+            <div className="bg-white/90 p-2 rounded-sm shadow-sm">
+              <img
+                src={logo}
+                alt="Kapil Group Logo"
+                className="w-10 h-10 object-contain"
+              />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl font-bold leading-none tracking-tight font-display">KAPIL</span>
+              <span className="text-sm font-medium leading-none tracking-wide opacity-90">PROPERTIES</span>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <h1 className="text-5xl font-bold leading-tight font-display">
+              Invest in your <br />
+              <span className="text-primary-foreground">Future Today</span>
+            </h1>
+            <p className="text-lg text-white/80 max-w-md leading-relaxed">
+              Access your premium real estate portfolio, track investments, and discover new opportunities with Kapil Properties.
+            </p>
+          </div>
+
+          <div className="text-sm text-white/50">
+            © {new Date().getFullYear()} Kapil Properties. All rights reserved.
+          </div>
         </div>
+      </div>
 
-        <Card className="shadow-lg border-0 card-luxury">
-          <CardHeader className="space-y-1 text-center">
-            <CardTitle className="text-2xl font-bold text-foreground">
-              Investor Portal Login
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              Access your investment dashboard and manage your properties
-            </CardDescription>
-          </CardHeader>
+      {/* Right Side - Login Form */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-center p-8 md:p-12 lg:p-24 bg-background">
+        <div className="max-w-md w-full mx-auto space-y-8">
+          <div className="space-y-2">
+            <Link
+              to="/"
+              className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-4"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Home
+            </Link>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">Welcome Back</h2>
+            <p className="text-muted-foreground">
+              Please enter your details to sign in to your account
+            </p>
+          </div>
 
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
-              {error && (
-                <Alert className="border-red-200 bg-red-50">
-                  <AlertDescription className="text-red-700">
-                    {error}
-                    {error === "User not found. Please register first." && (
-                      <div className="mt-2">
-                        <Link
-                          to="/register"
-                          className="text-primary hover:underline font-medium"
-                        >
-                          Create an account here
-                        </Link>
-                      </div>
-                    )}
-                  </AlertDescription>
-                </Alert>
-              )}
-              {success && (
-                <Alert className="border-green-200 bg-green-50">
-                  <AlertDescription className="text-green-700">{success}</AlertDescription>
-                </Alert>
-              )}
+          <form onSubmit={handleLogin} className="space-y-6">
+            {error && (
+              <Alert className="border-red-200 bg-red-50">
+                <AlertDescription className="text-red-700">
+                  {error}
+                  {error === "User not found. Please register first." && (
+                    <div className="mt-2">
+                      <Link
+                        to="/register"
+                        className="text-primary hover:underline font-medium"
+                      >
+                        Create an account here
+                      </Link>
+                    </div>
+                  )}
+                </AlertDescription>
+              </Alert>
+            )}
+            {success && (
+              <Alert className="border-green-200 bg-green-50">
+                <AlertDescription className="text-green-700">{success}</AlertDescription>
+              </Alert>
+            )}
 
-              <div className="space-y-2">
-                <Label htmlFor="phoneNumber" className="text-foreground">
-                  Phone Number
-                </Label>
-                <div className="flex gap-2">
-                  {/* Country Code Dropdown */}
-                  <div className="relative">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-24 justify-between bg-background border-border hover:bg-muted"
-                      onClick={() => setShowCountryDropdown(!showCountryDropdown)}
-                    >
-                      <span className="text-xs">{selectedCountry.dialCode}</span>
-                      <ChevronDown className="w-4 h-4 opacity-50" />
-                    </Button>
-                    
-                    {showCountryDropdown && (
-                      <div className="absolute top-full left-0 mt-1 w-48 max-h-60 overflow-y-auto bg-background border border-border rounded-md shadow-lg z-10">
-                        {COUNTRY_CODES.map((country) => (
-                          <button
-                            key={country.code}
-                            type="button"
-                            className={`w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors ${
-                              selectedCountry.code === country.code ? 'bg-primary text-primary-foreground' : ''
+            <div className="space-y-2">
+              <Label htmlFor="phoneNumber" className="text-foreground font-medium">
+                Phone Number
+              </Label>
+              <div className="flex gap-3">
+                {/* Country Code Dropdown */}
+                <div className="relative">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-24 justify-between bg-background border-input hover:bg-accent h-11"
+                    onClick={() => setShowCountryDropdown(!showCountryDropdown)}
+                  >
+                    <span className="text-sm font-medium">{selectedCountry.dialCode}</span>
+                    <ChevronDown className="w-4 h-4 opacity-50" />
+                  </Button>
+
+                  {showCountryDropdown && (
+                    <div className="absolute top-full left-0 mt-1 w-56 max-h-60 overflow-y-auto bg-popover border border-border rounded-md shadow-lg z-30">
+                      {COUNTRY_CODES.map((country) => (
+                        <button
+                          key={country.code}
+                          type="button"
+                          className={`w-full text-left px-4 py-2.5 text-sm hover:bg-accent transition-colors flex items-center justify-between ${selectedCountry.code === country.code ? 'bg-primary/10 text-primary' : 'text-popover-foreground'
                             }`}
-                            onClick={() => handleCountrySelect(country)}
-                          >
-                            <span className="font-medium">{country.dialCode}</span>
-                            <span className="text-muted-foreground ml-2">{country.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Phone Number Input */}
-                  <div className="flex-1">
-                    <Input
-                      id="phoneNumber"
-                      type="tel"
-                      value={phoneNumber}
-                      onChange={(e) => handlePhoneNumberChangeWithReset(e.target.value)}
-                      placeholder="123 456 7890"
-                      required
-                      className="bg-background border-border focus:border-primary focus:ring-primary"
-                    />
-                  </div>
-
-                  {!showOtpField && (
-                    <Button
-                      type="button"
-                      onClick={handleSendOtp}
-                      disabled={otpLoading || !phoneNumber.trim()}
-                      className="whitespace-nowrap"
-                    >
-                      {otpLoading ? (
-                        <div className="flex items-center">
-                          <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin mr-2" />
-                          Sending...
-                        </div>
-                      ) : (
-                        <>
-                          <Phone className="w-4 h-4 mr-2" />
-                          Send OTP
-                        </>
-                      )}
-                    </Button>
+                          onClick={() => handleCountrySelect(country)}
+                        >
+                          <span className="font-medium">{country.dialCode}</span>
+                          <span className="text-muted-foreground">{country.name}</span>
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Selected: {selectedCountry.name} {selectedCountry.dialCode}
-                </p>
-              </div>
 
-              {showOtpField && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="otp" className="text-foreground">
-                      Enter OTP
-                    </Label>
-                    <Input
-                      id="otp"
-                      type="text"
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value)}
-                      placeholder="Enter 6-digit OTP"
-                      required
-                      maxLength={6}
-                      className="bg-background border-border focus:border-primary focus:ring-primary"
-                    />
+                {/* Phone Number Input */}
+                <div className="flex-1">
+                  <Input
+                    id="phoneNumber"
+                    type="tel"
+                    value={phoneNumber}
+                    onChange={(e) => handlePhoneNumberChangeWithReset(e.target.value)}
+                    placeholder="123 456 7890"
+                    required
+                    className="h-11 bg-background border-input focus:border-primary focus:ring-primary"
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Selected: {selectedCountry.name}
+              </p>
+            </div>
+
+            {!showOtpField ? (
+              <Button
+                type="button"
+                onClick={handleSendOtp}
+                disabled={otpLoading || !phoneNumber.trim()}
+                className="w-full h-11 text-base font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300"
+              >
+                {otpLoading ? (
+                  <div className="flex items-center justify-center">
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    Sending OTP...
+                  </div>
+                ) : (
+                  <>
+                    <Phone className="w-4 h-4 mr-2" />
+                    Send OTP
+                  </>
+                )}
+              </Button>
+            ) : (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="otp" className="text-foreground font-medium">Enter OTP</Label>
                     <button
                       type="button"
                       onClick={handleResetOtpProcess}
-                      className="text-sm text-muted-foreground hover:text-foreground"
+                      className="text-xs text-primary hover:underline font-medium"
                     >
-                      Change phone number
+                      Change number?
                     </button>
                   </div>
+                  <Input
+                    id="otp"
+                    type="text"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="Enter 6-digit OTP"
+                    required
+                    maxLength={6}
+                    className="h-11 bg-background border-input focus:border-primary focus:ring-primary text-center text-lg tracking-widest"
+                  />
+                </div>
 
-                  <Button 
-                    type="submit" 
-                    variant="luxury"
-                    className="w-full font-medium py-2.5"
+                <div className="space-y-3">
+                  <Button
+                    type="submit"
+                    className="w-full h-11 text-base font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-300"
                     disabled={loading || !otp.trim()}
                   >
                     {loading ? (
-                      <div className="flex items-center">
-                        <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin mr-2" />
+                      <div className="flex items-center justify-center">
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                         Signing in...
                       </div>
                     ) : (
-                      <div className="flex items-center">
+                      <div className="flex items-center justify-center">
                         <LogIn className="w-4 h-4 mr-2" />
                         Sign In
                       </div>
                     )}
                   </Button>
 
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={handleSendOtp} 
-                    disabled={otpLoading} 
-                    className="w-full"
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={handleSendOtp}
+                    disabled={otpLoading}
+                    className="w-full h-11 text-muted-foreground hover:text-foreground"
                   >
-                    {otpLoading ? (
-                      <div className="flex items-center">
-                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
-                        Resending...
-                      </div>
-                    ) : (
-                      "Resend OTP"
-                    )}
+                    {otpLoading ? "Resending..." : "Resend OTP"}
                   </Button>
-                </>
-              )}
-            </form>
+                </div>
+              </div>
+            )}
+          </form>
 
-            <div className="mt-6 text-center">
-              <p className="text-sm text-muted-foreground">
-                New user?{" "}
-                <Link
-                  to="/register"
-                  className="text-primary hover:underline font-medium"
-                >
-                  Register here
-                </Link>
-              </p>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
             </div>
-          </CardContent>
-        </Card>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">
+                New to Kapil Properties?
+              </span>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <Link
+              to="/register"
+              className="inline-flex items-center justify-center w-full h-11 rounded-md border border-input bg-background px-8 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+            >
+              Create an account
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

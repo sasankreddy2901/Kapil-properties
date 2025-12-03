@@ -6,30 +6,30 @@
 
 @layer base {
   :root {
-    /* Professional White Theme with Midnight Blue & Gold */
+    /* Professional White Theme with Orange & Midnight Blue */
     --background: 0 0% 100%; /* Pure white */
     --foreground: 222 84% 5%; /* Deep midnight blue for primary text */
     --card: 210 40% 98%; /* Very light blue-white for cards */
     --card-foreground: 222 84% 5%; /* Midnight blue text on cards */
     --popover: 0 0% 100%;
     --popover-foreground: 222 84% 5%;
-    --primary: 45 93% 47%; /* Rich gold */
-    --primary-foreground: 0 0% 100%; /* White text on gold */
+    --primary: 24 95% 53%; /* Vibrant Orange */
+    --primary-foreground: 0 0% 100%; /* White text on orange */
     --secondary: 222 47% 11%; /* Midnight blue secondary */
     --secondary-foreground: 0 0% 100%; /* White on midnight blue */
     --muted: 210 40% 96%; /* Light gray background */
     --muted-foreground: 215 16% 47%; /* Medium gray text */
-    --accent: 43 96% 56%; /* Light gold accent */
-    --accent-foreground: 222 84% 5%; /* Midnight blue on light gold */
+    --accent: 24 96% 66%; /* Light orange accent */
+    --accent-foreground: 222 84% 5%; /* Midnight blue on light orange */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 13% 91%; /* Light border */
     --input: 0 0% 100%; /* White input background */
-    --ring: 45 93% 47%; /* Gold focus ring */
+    --ring: 24 95% 53%; /* Orange focus ring */
     --radius: 0.5rem;
     
     /* Professional Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(45 93% 47%) 0%, hsl(43 96% 56%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(24 95% 53%) 0%, hsl(20 96% 56%) 100%);
     --gradient-hero: linear-gradient(135deg, hsl(222 84% 5%) 0%, hsl(222 47% 11%) 100%);
     --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 40% 98%) 100%);
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(210 40% 98%) 100%);
@@ -39,7 +39,7 @@
     --shadow-md: 0 4px 12px hsl(222 84% 5% / 0.08);
     --shadow-lg: 0 8px 24px hsl(222 84% 5% / 0.12);
     --shadow-xl: 0 16px 40px hsl(222 84% 5% / 0.16);
-    --shadow-gold: 0 4px 20px hsl(45 93% 47% / 0.25);
+    --shadow-gold: 0 4px 20px hsl(24 95% 53% / 0.25); /* Renamed conceptually but kept variable name for compatibility, now Orange shadow */
     
     /* Typography */
     --font-body: 'Inter', system-ui, -apple-system, sans-serif;
@@ -47,17 +47,17 @@
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 47 96% 53%;
-    --sidebar-primary-foreground: 26 83% 14%;
+    --sidebar-primary: 24 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 60 4.8% 95.9%;
     --sidebar-accent-foreground: 24 9.8% 10%;
     --sidebar-border: 20 5.9% 90%;
-    --sidebar-ring: 47 96% 53%;
+    --sidebar-ring: 24 95% 53%;
 
     /* Chart Colors */
-    --chart-1: 45 93% 47%;
+    --chart-1: 24 95% 53%;
     --chart-2: 222 47% 11%;
-    --chart-3: 43 96% 56%;
+    --chart-3: 24 96% 66%;
     --chart-4: 215 16% 47%;
     --chart-5: 220 13% 91%;
   }
@@ -70,32 +70,32 @@
     --card-foreground: 222 84% 5%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 84% 5%;
-    --primary: 45 93% 47%;
+    --primary: 24 95% 53%;
     --primary-foreground: 0 0% 100%;
     --secondary: 222 47% 11%;
     --secondary-foreground: 0 0% 100%;
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
-    --accent: 43 96% 56%;
+    --accent: 24 96% 66%;
     --accent-foreground: 222 84% 5%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 13% 91%;
     --input: 0 0% 100%;
-    --ring: 45 93% 47%;
+    --ring: 24 95% 53%;
     
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 47 96% 53%;
-    --sidebar-primary-foreground: 26 83% 14%;
+    --sidebar-primary: 24 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 60 4.8% 95.9%;
     --sidebar-accent-foreground: 24 9.8% 10%;
     --sidebar-border: 20 5.9% 90%;
-    --sidebar-ring: 47 96% 53%;
+    --sidebar-ring: 24 95% 53%;
 
-    --chart-1: 45 93% 47%;
+    --chart-1: 24 95% 53%;
     --chart-2: 222 47% 11%;
-    --chart-3: 43 96% 56%;
+    --chart-3: 24 96% 66%;
     --chart-4: 215 16% 47%;
     --chart-5: 220 13% 91%;
   }
@@ -109,6 +109,8 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
+    font-size: 1.125rem; /* Increased base font size (approx 18px) */
+    line-height: 1.6;
     font-feature-settings: 'liga' 1, 'kern' 1;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;

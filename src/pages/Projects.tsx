@@ -58,23 +58,23 @@ const Projects = () => {
   const fetchProjects = useCallback(async () => {
     try {
       setLoading(true);
-      
+
       const params: ListProjectsRequest = {
         page: currentPage,
         limit: 9,
         ...(debouncedSearchTerm && { search: debouncedSearchTerm }),
-        ...(statusFilter && statusFilter !== "all-status" && { 
-          status_filter: statusFilter.toLowerCase().replace(' ', '_') as ProjectStatus 
+        ...(statusFilter && statusFilter !== "all-status" && {
+          status_filter: statusFilter.toLowerCase().replace(' ', '_') as ProjectStatus
         }),
-        ...(typeFilter && typeFilter !== "all-types" && { 
-          property_type: typeFilter.toLowerCase() as PropertyType 
+        ...(typeFilter && typeFilter !== "all-types" && {
+          property_type: typeFilter.toLowerCase() as PropertyType
         }),
         ...(priceFilter && priceFilter !== "all-prices" && getPriceRangeFilter(priceFilter))
       };
 
       const response = await projectApi.list(params);
       const data = response.data;
-      
+
       if (!data || !data.projects || !Array.isArray(data.projects)) {
         console.warn("Invalid response data:", data);
         setProjects([]);
@@ -83,7 +83,7 @@ const Projects = () => {
         setLoading(false);
         return;
       }
-      
+
       const formattedProjects = data.projects.map((project: any) => ({
         ...project,
         status: formatStatus(project.status),
@@ -93,7 +93,7 @@ const Projects = () => {
         image: project.gallery_images?.[0] || null,
         priceRange: getPriceRange(project.base_price),
       }));
-      
+
       setProjects(formattedProjects);
       setTotalPages(data.total_pages || 1);
       setTotalProjects(data.total_projects || formattedProjects.length);
@@ -150,79 +150,79 @@ const Projects = () => {
   };
 
   const generatePaginationItems = () => {
-  const items = [];
-  const maxVisiblePages = 5;
-  
-  let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
-  let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-  
-  // Adjust start page if we're near the end
-  if (endPage - startPage + 1 < maxVisiblePages) {
-    startPage = Math.max(1, endPage - maxVisiblePages + 1);
-  }
-  
-  // First page
-  if (startPage > 1) {
-    items.push(
-      <PaginationItem key={1}>
-        <PaginationLink 
-          onClick={() => setCurrentPage(1)}
-          className={currentPage === 1 ? "bg-amber-500 text-white hover:bg-amber-600" : ""}
-        >
-          1
-        </PaginationLink>
-      </PaginationItem>
-    );
-    if (startPage > 2) {
+    const items = [];
+    const maxVisiblePages = 5;
+
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+    // Adjust start page if we're near the end
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    // First page
+    if (startPage > 1) {
       items.push(
-        <PaginationItem key="ellipsis1">
-          <PaginationLink className="cursor-default">...</PaginationLink>
+        <PaginationItem key={1}>
+          <PaginationLink
+            onClick={() => setCurrentPage(1)}
+            className={currentPage === 1 ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}
+          >
+            1
+          </PaginationLink>
+        </PaginationItem>
+      );
+      if (startPage > 2) {
+        items.push(
+          <PaginationItem key="ellipsis1">
+            <PaginationLink className="cursor-default">...</PaginationLink>
+          </PaginationItem>
+        );
+      }
+    }
+
+    // Page numbers
+    for (let page = startPage; page <= endPage; page++) {
+      items.push(
+        <PaginationItem key={page}>
+          <PaginationLink
+            onClick={() => setCurrentPage(page)}
+            className={
+              page === currentPage
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : ""
+            }
+          >
+            {page}
+          </PaginationLink>
         </PaginationItem>
       );
     }
-  }
-  
-  // Page numbers
-  for (let page = startPage; page <= endPage; page++) {
-    items.push(
-      <PaginationItem key={page}>
-        <PaginationLink
-          onClick={() => setCurrentPage(page)}
-          className={
-            page === currentPage 
-              ? "bg-amber-500 text-white hover:bg-amber-600" 
-              : ""
-          }
-        >
-          {page}
-        </PaginationLink>
-      </PaginationItem>
-    );
-  }
-  
-  // Last page
-  if (endPage < totalPages) {
-    if (endPage < totalPages - 1) {
+
+    // Last page
+    if (endPage < totalPages) {
+      if (endPage < totalPages - 1) {
+        items.push(
+          <PaginationItem key="ellipsis2">
+            <PaginationLink className="cursor-default">...</PaginationLink>
+          </PaginationItem>
+        );
+      }
       items.push(
-        <PaginationItem key="ellipsis2">
-          <PaginationLink className="cursor-default">...</PaginationLink>
+        <PaginationItem key={totalPages}>
+          <PaginationLink
+            onClick={() => setCurrentPage(totalPages)}
+            className={currentPage === totalPages ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}
+          >
+            {totalPages}
+          </PaginationLink>
         </PaginationItem>
       );
     }
-    items.push(
-      <PaginationItem key={totalPages}>
-        <PaginationLink 
-          onClick={() => setCurrentPage(totalPages)}
-          className={currentPage === totalPages ? "bg-amber-500 text-white hover:bg-amber-600" : ""}
-        >
-          {totalPages}
-        </PaginationLink>
-      </PaginationItem>
-    );
-  }
-  
-  return items;
-};
+
+    return items;
+  };
 
   if (loading) {
     return (
@@ -240,7 +240,7 @@ const Projects = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      
+
       <div className="pt-16 sm:pt-20 pb-8 sm:pb-12">
         {/* Header */}
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-6 sm:py-12">
@@ -269,7 +269,7 @@ const Projects = () => {
                   className="pl-10 bg-background border-border h-10 sm:h-auto"
                 />
               </div>
-              
+
               {/* Mobile Filter Toggle */}
               <div className="flex gap-2 sm:hidden">
                 <Button
@@ -285,7 +285,7 @@ const Projects = () => {
                     variant={viewMode === "grid" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setViewMode("grid")}
-                    className={`px-3 ${viewMode === "grid" ? "bg-amber-500 hover:bg-amber-600" : ""}`}
+                    className={`px-3 ${viewMode === "grid" ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}`}
                   >
                     <Grid className="w-4 h-4" />
                   </Button>
@@ -293,7 +293,7 @@ const Projects = () => {
                     variant={viewMode === "list" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setViewMode("list")}
-                    className={`px-3 ${viewMode === "list" ? "bg-amber-500 hover:bg-amber-600" : ""}`}
+                    className={`px-3 ${viewMode === "list" ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}`}
                   >
                     <List className="w-4 h-4" />
                   </Button>
@@ -305,11 +305,11 @@ const Projects = () => {
             <div className={`${showFilters ? 'block' : 'hidden'} sm:block`}>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center">
                 <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-4 flex-1 mt-1">
-                  <Select 
-                    value={statusFilter} 
+                  <Select
+                    value={statusFilter}
                     onValueChange={(value) => handleFilterChange('status', value)}
                   >
-                    <SelectTrigger className="bg-background border-border focus:border-amber-500 text-sm">
+                    <SelectTrigger className="bg-background border-border focus:border-primary text-sm">
                       <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent className="bg-background border-border">
@@ -320,11 +320,11 @@ const Projects = () => {
                     </SelectContent>
                   </Select>
 
-                  <Select 
-                    value={priceFilter} 
+                  <Select
+                    value={priceFilter}
                     onValueChange={(value) => handleFilterChange('price', value)}
                   >
-                    <SelectTrigger className="bg-background border-border focus:border-amber-500 text-sm">
+                    <SelectTrigger className="bg-background border-border focus:border-primary text-sm">
                       <SelectValue placeholder="Price Range" />
                     </SelectTrigger>
                     <SelectContent className="bg-background border-border">
@@ -338,11 +338,11 @@ const Projects = () => {
                     </SelectContent>
                   </Select>
 
-                  <Select 
-                    value={typeFilter} 
+                  <Select
+                    value={typeFilter}
                     onValueChange={(value) => handleFilterChange('type', value)}
                   >
-                    <SelectTrigger className="bg-background border-border focus:border-amber-500 text-sm">
+                    <SelectTrigger className="bg-background border-border focus:border-primary text-sm">
                       <SelectValue placeholder="Property Type" />
                     </SelectTrigger>
                     <SelectContent className="bg-background border-border">
@@ -361,7 +361,7 @@ const Projects = () => {
                     variant={viewMode === "grid" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setViewMode("grid")}
-                    className={viewMode === "grid" ? "bg-amber-500 hover:bg-amber-600" : ""}
+                    className={viewMode === "grid" ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}
                   >
                     <Grid className="w-4 h-4" />
                   </Button>
@@ -369,7 +369,7 @@ const Projects = () => {
                     variant={viewMode === "list" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setViewMode("list")}
-                    className={viewMode === "list" ? "bg-amber-500 hover:bg-amber-600" : ""}
+                    className={viewMode === "list" ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}
                   >
                     <List className="w-4 h-4" />
                   </Button>
@@ -386,11 +386,10 @@ const Projects = () => {
           </div>
 
           {/* Projects Grid */}
-          <div className={`grid gap-4 sm:gap-6 lg:gap-8 ${
-            viewMode === "grid" 
-              ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" 
-              : "grid-cols-1"
-          }`}>
+          <div className={`grid gap-4 sm:gap-6 lg:gap-8 ${viewMode === "grid"
+            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+            : "grid-cols-1"
+            }`}>
             {projects.map((project, index) => (
               <div
                 key={project.id}
@@ -408,14 +407,14 @@ const Projects = () => {
               <Pagination>
                 <PaginationContent>
                   <PaginationItem>
-                    <PaginationPrevious 
+                    <PaginationPrevious
                       onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                       className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                     />
                   </PaginationItem>
                   {generatePaginationItems()}
                   <PaginationItem>
-                    <PaginationNext 
+                    <PaginationNext
                       onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                       className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
                     />

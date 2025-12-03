@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Square, ArrowRight, Star } from "lucide-react";
+import { MapPin, ArrowRight, Star, Ruler, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface ProjectCardProps {
@@ -18,26 +18,22 @@ const getStatusConfig = (status: ProjectCardProps["status"]) => {
   switch (status) {
     case "Available":
       return {
-        bg: "bg-emerald-50 text-emerald-700 border-emerald-200",
-        dot: "bg-emerald-500",
+        bg: "bg-emerald-500/90 text-white border-emerald-400/50",
         label: "Available",
       };
     case "Sold Out":
       return {
-        bg: "bg-rose-50 text-rose-700 border-rose-200",
-        dot: "bg-rose-500",
+        bg: "bg-rose-500/90 text-white border-rose-400/50",
         label: "Sold Out",
       };
     case "Coming Soon":
       return {
-        bg: "bg-amber-50 text-amber-700 border-amber-200",
-        dot: "bg-amber-500",
+        bg: "bg-orange-500/90 text-white border-orange-400/50",
         label: "Coming Soon",
       };
     default:
       return {
-        bg: "bg-gray-50 text-gray-600 border-gray-200",
-        dot: "bg-gray-400",
+        bg: "bg-gray-500/90 text-white border-gray-400/50",
         label: status,
       };
   }
@@ -54,104 +50,88 @@ export default function ProjectCard({
   description,
 }: ProjectCardProps) {
   const placeholder =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect fill='%23f9fafb' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%239ca3af' text-anchor='middle' dy='.3em'%3ENo Image%3C/text%3E%3C/svg%3E";
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect fill='%231a1a1a' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%234b5563' text-anchor='middle' dy='.3em'%3ENo Image%3C/text%3E%3C/svg%3E";
 
   const displayImage = image || placeholder;
   const statusConfig = getStatusConfig(status);
 
   return (
-    <div className="group w-full max-w-sm mx-auto overflow-hidden rounded-xl bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-      {/* Image Container */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
+    <div className="group relative w-full h-[420px] overflow-hidden rounded-3xl bg-gray-900 shadow-xl transition-all duration-500 hover:shadow-2xl hover:-translate-y-2">
+      {/* Full Height Background Image */}
+      <div className="absolute inset-0">
         <img
           src={displayImage}
           alt={title}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
           onError={(e) => {
             e.currentTarget.src = placeholder;
           }}
         />
+        {/* Gradient Overlay - Always visible but darker at bottom */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 transition-opacity duration-500" />
+      </div>
 
-        {/* Status Badge with Dot */}
-        <div className="absolute left-3 top-3 flex items-center gap-1.5">
-          <div className={`h-2 w-2 rounded-full ${statusConfig.dot}`} />
-          <Badge
-            variant="outline"
-            className={`border ${statusConfig.bg} px-2.5 py-0.5 text-xs font-semibold tracking-wide`}
-          >
-            {statusConfig.label}
-          </Badge>
-        </div>
+      {/* Top Content */}
+      <div className="absolute top-0 left-0 right-0 p-5 flex justify-between items-start z-10">
+        <Badge
+          className={`${statusConfig.bg} border backdrop-blur-md px-3 py-1.5 text-xs font-bold tracking-wide shadow-lg`}
+        >
+          {statusConfig.label}
+        </Badge>
 
-        {/* Price Badge */}
-        <div className="absolute right-3 top-3">
-          <div className="rounded-lg bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-sm ring-1 ring-black/5">
-            <span className="text-lg font-bold text-primary tracking-tight">{price}</span>
+        <div className="flex flex-col items-end gap-2">
+          <div className="rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 shadow-lg">
+            <span className="text-lg font-bold text-white tracking-tight">{price}</span>
           </div>
-        </div>
-
-        {/* Hover Gradient + Description */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className="absolute inset-x-3 bottom-3 translate-y-3 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 md:block">
-          <p className="line-clamp-2 rounded-md bg-white/20 p-2.5 text-xs font-medium text-white backdrop-blur-sm">
-            {description || "Premium property investment opportunity"}
-          </p>
+          {area && area !== "N/A" && (
+            <div className="flex items-center gap-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 px-3 py-1 text-[10px] font-medium text-white/90">
+              <Ruler className="size-3" />
+              {area}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Card Body */}
-      <div className="flex flex-col p-4 md:p-5">
+      {/* Bottom Content - Glassmorphism Panel */}
+      <div className="absolute bottom-0 left-0 right-0 p-5 z-10 translate-y-2 transition-transform duration-500 group-hover:translate-y-0">
+        {/* Premium Tag */}
+        <div className="mb-2 inline-flex items-center gap-1 rounded-full bg-primary/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+          <Star className="size-3 fill-white" />
+          Premium
+        </div>
+
         {/* Title */}
-        <h3 className="line-clamp-2 text-lg font-bold text-gray-900 transition-colors duration-300 group-hover:text-primary md:text-xl">
+        <h3 className="mb-1 text-2xl font-bold text-white leading-tight">
           {title}
         </h3>
 
         {/* Location */}
-        <div className="mt-2 flex items-center text-sm text-gray-600">
+        <div className="mb-4 flex items-center text-sm text-gray-300">
           <MapPin className="mr-1.5 size-4 flex-shrink-0 text-primary" />
-          <span className="line-clamp-1 font-medium">{location}</span>
+          <span className="line-clamp-1">{location}</span>
         </div>
 
-        {/* Area & Premium Tags */}
-        <div className="mt-3 flex items-center justify-between gap-3 border-b border-gray-100 pb-3">
-          {/* <div className="flex items-center gap-1.5 rounded-md bg-gray-50 px-2.5 py-1.5 text-xs font-semibold text-gray-700">
-            <Square className="size-3.5 text-gray-500" />
-            {area}
-          </div> */}
-          <div className="flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700">
-            <Star className="size-3.5 fill-amber-500 text-amber-500" />
-            Premium
+        {/* Description - Reveals on Hover */}
+        <div className="grid grid-rows-[0fr] transition-all duration-500 group-hover:grid-rows-[1fr]">
+          <div className="overflow-hidden">
+            <p className="mb-5 text-sm text-gray-300/90 leading-relaxed line-clamp-2">
+              {description || "Experience luxury living with state-of-the-art amenities and premium finishes in a prime location."}
+            </p>
           </div>
         </div>
 
-        {/* Spacer */}
-        <div className="flex-1" />
-
         {/* CTA Button */}
-        {/* CTA Button – YELLOW BACKGROUND */}
-        <Link to={`/projects/${id}`} className="mt-4 block">
+        <Link to={`/projects/${id}`} className="block">
           <Button
-            className={`
-      group/btn relative w-full overflow-hidden rounded-lg
-      bg-gradient-to-r from-yellow-400 to-yellow-500
-      px-6 py-5 text-sm font-bold text-gray-900
-      shadow-md transition-all duration-300
-      hover:from-yellow-500 hover:to-yellow-600
-      hover:shadow-lg hover:-translate-y-0.5
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2
-    `}
+            className="w-full rounded-xl bg-white text-black font-bold hover:bg-primary hover:text-white transition-all duration-300 h-12 shadow-lg group/btn"
           >
-            <span className="relative z-10">View Details</span>
-            <ArrowRight className="relative z-10 ml-2 size-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
-
-            {/* Shine effect on hover */}
-            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full" />
+            <span className="flex items-center justify-center gap-2">
+              View Property
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover/btn:rotate-45" />
+            </span>
           </Button>
         </Link>
       </div>
-
-      {/* Top Accent Line */}
-      <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
     </div>
   );
 }
